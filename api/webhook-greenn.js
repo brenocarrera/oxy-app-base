@@ -14,8 +14,8 @@ export default async function handler(req, res){
 
   // 2. extrai email do payload da Greenn.
   const body=typeof req.body==='string'?JSON.parse(req.body):req.body;
-  const email=body?.customer?.email||body?.email;
-  const status=body?.status||body?.sale?.status;
+  const email=body?.client?.email||body?.customer?.email||body?.email;
+  const status=body?.currentStatus||body?.status||body?.sale?.status;
 
   if(!email)return res.status(400).json({error:'Email ausente no payload'});
 
