@@ -25,26 +25,34 @@
 <body>
 <div class="card">
   <h1>Conquest Coach</h1>
-  <p class="sub">Digite o email da sua compra. Enviaremos um link de acesso seguro.</p>
-  <label for="email">Seu email</label>
+  <p class="sub">Entre com seu email e senha de acesso.</p>
+  <label for="email">Email</label>
   <input id="email" type="email" placeholder="voce@email.com" autocomplete="email">
-  <button id="btn">Receber link de acesso</button>
+  <label for="password">Senha</label>
+  <input id="password" type="password" placeholder="••••••••" autocomplete="current-password">
+  <button id="btn">Entrar</button>
   <p id="msg" class="msg"></p>
 </div>
 <script>
-const btn=document.getElementById('btn'),inp=document.getElementById('email'),msg=document.getElementById('msg');
+const btn=document.getElementById('btn'),
+      email=document.getElementById('email'),
+      password=document.getElementById('password'),
+      msg=document.getElementById('msg');
+
 btn.onclick=async()=>{
-  const email=inp.value.trim();
-  if(!email||!email.includes('@')){msg.className='msg err';msg.textContent='Email inválido';return}
-  btn.disabled=true;msg.className='msg';msg.textContent='Enviando...';
+  if(!email.value||!password.value){msg.className='msg err';msg.textContent='Preencha email e senha.';return}
+  btn.disabled=true;msg.className='msg';msg.textContent='Entrando...';
   try{
-    const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,action:'request'})});
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value.trim(),password:password.value})});
     const d=await r.json();
-    if(r.ok){msg.className='msg ok';msg.textContent='Link enviado! Confira seu email.'}
-    else{msg.className='msg err';msg.textContent=d.error||'Erro ao enviar'}
-  }catch(e){msg.className='msg err';msg.textContent='Falha de conexão'}
-  btn.disabled=false;
+    if(r.ok){location.href='/app.html'}
+    else{msg.className='msg err';msg.textContent=d.error||'Erro ao entrar.';btn.disabled=false}
+  }catch(e){msg.className='msg err';msg.textContent='Falha de conexão.';btn.disabled=false}
 };
+
+// envia com Enter
+[email,password].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')btn.click()}));
+
 if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
 </script>
 </body>
