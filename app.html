@@ -19,12 +19,24 @@
   .tile p{color:var(--mut);font-size:13px;line-height:1.5}
   .soon{display:inline-block;margin-top:10px;font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:3px 10px}
   #gate{display:none;text-align:center;padding-top:80px}
+  .suspended-box{background:#141414;border:1px solid #3a1c1c;border-radius:16px;padding:32px;max-width:400px;margin:0 auto}
+  .suspended-box h2{color:#e0564b;font-size:20px;margin-bottom:10px}
+  .suspended-box p{color:#aaa;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
 <div id="gate">
   <p>Acesso não autorizado.</p>
   <p style="color:#888;font-size:13px;margin-top:8px">Redirecionando para login...</p>
+</div>
+
+<div id="gate-suspended" style="display:none;padding-top:60px">
+  <div class="suspended-box">
+    <h2>🔒 Dispositivo bloqueado</h2>
+    <p>Este dispositivo foi suspenso por segurança porque outro login foi detectado em um novo local.</p>
+    <p style="margin-top:12px">O acesso por aqui fica <strong style="color:#fff">bloqueado por 45 dias</strong>. Verifique seu email para mais detalhes ou acesse de outro dispositivo autorizado.</p>
+    <p id="suspended-ate" style="margin-top:12px;font-size:13px;color:#666"></p>
+  </div>
 </div>
 
 <div id="app" style="display:none">
