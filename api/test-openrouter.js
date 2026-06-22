@@ -1,4 +1,5 @@
 export default async function handler(req, res) {
+  console.log('KEY:', process.env.OPENROUTER_API_KEY ? 'presente' : 'ausente');
   const apiKey = process.env.OPENROUTER_API_KEY;
 
   try {
