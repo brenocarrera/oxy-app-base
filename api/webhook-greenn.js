@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     await sendEmail(emailNorm, link);
   } catch (e) {
     console.error('Falha email:', e);
-    return res.status(200).json({ ok: true, warn: 'Compra ok, email falhou', link });
+    return res.status(200).json({ ok: true, warn: 'Compra ok, email falhou' });
   }
 
   return res.status(200).json({ ok: true });
