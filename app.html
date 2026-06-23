@@ -88,6 +88,8 @@
 // Checa sessão. Token guardado em cookie httpOnly OU localStorage de fallback.
 (async()=>{
   const gate=document.getElementById('gate'),app=document.getElementById('app');
+  // Modo pré-visualização do visual (sem exigir login). Remover depois.
+  if(new URLSearchParams(location.search).get('preview')==='1'){app.style.display='block';return}
   try{
     const r=await fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'check'})});
     if(r.ok){app.style.display='block'}
