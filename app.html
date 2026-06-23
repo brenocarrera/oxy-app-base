@@ -16,8 +16,12 @@
   .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
   .top h1{font-size:18px;font-weight:700}
   .out{background:none;border:1px solid #2a2a2a;color:var(--mut);border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer}
-  .grid{display:grid;gap:14px;max-width:520px;margin:0 auto}
-  .tile{background:linear-gradient(135deg,#1a1a22,#141419);border:1px solid #2a2a34;border-radius:14px;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .grid{display:grid;gap:11px;max-width:520px;margin:0 auto;perspective:1100px}
+  .tile{position:relative;overflow:hidden;background:linear-gradient(135deg,#1c1f27 0%,#262a33 28%,#31353f 48%,#1a1d24 76%,#101218 100%);border:1px solid rgba(212,175,55,.18);border-radius:14px;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,.4);transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .3s,border-color .3s;will-change:transform}
+  .tile:hover{border-color:rgba(212,175,55,.4);box-shadow:0 18px 42px rgba(0,0,0,.55)}
+  .tile::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--mx,50%) var(--my,40%),rgba(255,255,255,.10),transparent 45%)}
+  .tile.hot::after{opacity:1}
+  .tile>*{position:relative;z-index:1}
   .tile h2{font-size:16px;margin-bottom:6px}
   .tile p{color:var(--mut);font-size:13px;line-height:1.5}
   .soon{display:inline-block;margin-top:10px;font-size:11px;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:3px 10px}
@@ -97,13 +101,13 @@
   <header style="text-align:center;max-width:520px;margin:0 auto 30px">
     <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:36px;font-weight:800;letter-spacing:.5px;color:#fff;line-height:1.1">Oxy-Board</h1>
     <p style="font-size:12px;font-weight:400;color:var(--mut);margin-top:4px">(Painel de Acesso)</p>
-    <p style="font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px;color:#d8d8d8;line-height:1.5;margin-top:40px">
+    <p style="font-size:15px;color:#d8d8d8;line-height:1.6;margin-top:32px">
       Um Privilégio Para Pessoas Especiais<br>
       Como Você "<strong id="cli-nome" style="color:#fff;font-style:normal">Breno</strong>", Membro <strong id="cli-cat" style="color:#c9ccd1;font-style:normal">Silver</strong><br>
       Conosco desde "<strong id="cli-desde" style="color:#fff;font-style:normal">Jun-2026</strong>"
     </p>
     <!-- Cartão Membro Fundador -->
-    <div class="heading" style="margin-top:40px">
+    <div class="heading" style="margin-top:32px">
       <div class="k">OxyMessage</div>
       <div class="t">Seu cartão foi forjado, <b id="card-nome-top">Rafael</b></div>
     </div>
@@ -138,7 +142,7 @@
     </div>
     <div class="toast" id="toast"></div>
 
-    <p style="font-size:17px;color:#fff;font-weight:700;margin-top:40px;line-height:1.4">Oxy-Message<br><span style="color:var(--gold)">Temporada Winter-2026</span></p>
+    <p style="font-size:17px;color:#fff;font-weight:700;margin-top:32px;line-height:1.4">Oxy-Message<br><span style="color:var(--gold)">Temporada Winter-2026</span></p>
   </header>
   <div class="grid">
     <div class="tile">
@@ -182,7 +186,7 @@
     </div>
   </div>
 
-  <footer style="max-width:520px;margin:360px auto 0;text-align:center;line-height:2.1">
+  <footer style="max-width:520px;margin:288px auto 0;text-align:center;line-height:2.1">
     <p style="font-size:15px;color:#f5f5f5"><span style="color:var(--gold);font-weight:700">Atitude.com</span> <span style="font-style:italic;color:#cfcfcf">"Para Você Ter Novas Histórias..."</span></p>
     <p style="font-size:19px;color:#fff;font-weight:700;letter-spacing:.4px;margin-top:8px">Breno Carrera</p>
     <p style="font-size:13px;color:var(--gold);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;margin-top:3px">Premium Coach Since 2011</p>
@@ -288,6 +292,21 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js');
   enterBtn.addEventListener("click",()=>{if(navigator.vibrate)navigator.vibrate(10);document.querySelector('.grid').scrollIntoView({behavior:'smooth'});});
 
   card.classList.add("in");
+
+  /* mesmo efeito tilt/glare nas demais caixas do dashboard */
+  document.querySelectorAll('.tile').forEach(t=>{
+    t.addEventListener('pointerenter',()=>t.classList.add('hot'));
+    t.addEventListener('pointermove',e=>{
+      const r=t.getBoundingClientRect();
+      const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+      t.style.transform=`rotateX(${-(py-.5)*8}deg) rotateY(${(px-.5)*8}deg)`;
+      t.style.setProperty('--mx',(px*100)+'%');
+      t.style.setProperty('--my',(py*100)+'%');
+    });
+    const off=()=>{t.classList.remove('hot');t.style.transform='rotateX(0) rotateY(0)';};
+    t.addEventListener('pointerleave',off);
+    t.addEventListener('pointercancel',off);
+  });
 })();
 </script>
 </body>
