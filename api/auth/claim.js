@@ -1,4 +1,4 @@
-import { sql } from '../../lib/db.js';
+import { sbSelect, sbUpdate } from '../../lib/supabase.js';
 import { setSessionCookie } from '../../lib/authUtils.js';
 
 export default async function handler(req, res) {
@@ -8,22 +8,25 @@ export default async function handler(req, res) {
   const { pending_token, usuario_id } = body || {};
   if (!pending_token || !usuario_id) return res.status(400).json({ error: 'Parâmetros ausentes.' });
 
-  const pending = await sql`
-    SELECT * FROM pending_devices WHERE token = ${pending_token} AND usuario_id = ${usuario_id} AND status = 'confirmado'
-  `;
-  if (pending.length === 0) return res.status(400).json({ error: 'Confirmação não encontrada ou já utilizada.' });
+  const pendingRows = await sbSelect('pending_devices', {
+    token: `eq.${pending_token}`,
+    usuario_id: `eq.${usuario_id}`,
+    status: 'eq.confirmado',
+  });
+  if (pendingRows.length === 0) return res.status(400).json({ error: 'Confirmação não encontrada ou já utilizada.' });
 
-  const p = pending[0];
-  const devices = await sql`
-    SELECT * FROM devices WHERE usuario_id = ${usuario_id} AND fingerprint_hash = ${p.fingerprint_hash}
-  `;
+  const p = pendingRows[0];
+  const devices = await sbSelect('devices', {
+    usuario_id: `eq.${usuario_id}`,
+    fingerprint_hash: `eq.${p.fingerprint_hash}`,
+  });
   if (devices.length === 0 || (devices[0].suspenso_ate && new Date(devices[0].suspenso_ate) > new Date())) {
     return res.status(403).json({ error: 'Dispositivo não autorizado.' });
   }
 
-  await sql`UPDATE pending_devices SET status = 'usado' WHERE id = ${p.id}`;
+  await sbUpdate('pending_devices', { id: `eq.${p.id}` }, { status: 'usado' });
 
-  const users = await sql`SELECT * FROM usuarios WHERE id = ${usuario_id}`;
+  const users = await sbSelect('usuarios', { id: `eq.${usuario_id}` });
   setSessionCookie(res, { email: users[0].email, device_id: devices[0].id });
   return res.status(200).json({ ok: true });
 }

@@ -203,7 +203,7 @@ btnOtp.onclick = async () => {
     const r = await fetch('/api/auth/verify-otp', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ usuario_id: Number(usuarioId), codigo: otpEl.value, pending_token: pendingToken }),
+      body: JSON.stringify({ usuario_id: usuarioId, codigo: otpEl.value, pending_token: pendingToken }),
     });
     const d = await r.json();
     if (r.ok) { location.href = '/app.html'; return; }
