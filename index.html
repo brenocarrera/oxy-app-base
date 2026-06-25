@@ -15,17 +15,22 @@
   h1 .season{display:block;font-size:15px;font-weight:600;color:var(--gold);letter-spacing:0;margin-top:2px}
   .sub{color:var(--mut);font-size:14px;margin-bottom:26px;line-height:1.5}
   label{display:block;font-size:13px;color:var(--mut);margin-bottom:8px}
-  input{width:100%;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:10px;padding:14px;color:var(--txt);font-size:15px;margin-bottom:16px}
+  input[type=email],input[type=password],input[type=text]{width:100%;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:10px;padding:14px;color:var(--txt);font-size:15px;margin-bottom:16px}
   input:focus{outline:none;border-color:var(--gold)}
   .btn{width:100%;background:var(--gold);color:#000;border:none;border-radius:10px;padding:15px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:12px}
   .btn:disabled{opacity:.5}
+  .btn-ghost{width:100%;background:none;color:var(--mut);border:1px solid #2a2a2a;border-radius:10px;padding:13px;font-size:14px;cursor:pointer;margin-bottom:8px}
   .btn-google{width:100%;background:#fff;color:#333;border:1px solid #ddd;border-radius:10px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;margin-bottom:12px}
   .divider{display:flex;align-items:center;gap:12px;margin:4px 0 16px;color:var(--mut);font-size:13px}
   .divider::before,.divider::after{content:'';flex:1;height:1px;background:#2a2a2a}
   .msg{font-size:13px;margin-top:8px;text-align:center;min-height:18px}
   .ok{color:#3ec97a}.err{color:#e0564b}
   .otp-input{font-size:28px;letter-spacing:12px;text-align:center;font-weight:700}
-  #screen-otp{display:none}
+  .row-opts{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .chk-label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);cursor:pointer}
+  .chk-label input{width:16px;height:16px;margin:0;accent-color:var(--gold)}
+  .link{font-size:13px;color:var(--gold);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline}
+  #screen-otp,#screen-reset{display:none}
 </style>
 </head>
 <body>
@@ -50,6 +55,14 @@
       <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" style="padding-right:44px">
       <button type="button" id="btn-show-pw" onclick="const p=document.getElementById('password');const b=document.getElementById('btn-show-pw');p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'👁':'🙈'" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;padding:4px;line-height:1;color:#888;-webkit-tap-highlight-color:transparent">👁</button>
     </div>
+
+    <div class="row-opts">
+      <label class="chk-label">
+        <input type="checkbox" id="chk-remember"> Lembrar-me
+      </label>
+      <button class="link" onclick="mostrarReset()">Esqueci minha senha</button>
+    </div>
+
     <button class="btn" id="btn-login">Entrar</button>
     <p id="msg-login" class="msg"></p>
   </div>
@@ -67,14 +80,23 @@
     </p>
   </div>
 
+  <!-- Tela de redefinição de senha -->
+  <div id="screen-reset">
+    <h1 style="font-size:20px;margin-bottom:8px">Redefinir senha</h1>
+    <p class="sub">Informe seu email e enviaremos um link para criar uma nova senha. Serve também para quem entrou pelo Google e quer ativar o login com senha.</p>
+    <label for="reset-email">Email</label>
+    <input id="reset-email" type="email" placeholder="voce@email.com" autocomplete="email">
+    <button class="btn" id="btn-reset">Enviar link</button>
+    <p id="msg-reset" class="msg"></p>
+    <button class="btn-ghost" onclick="mostrarLogin()">← Voltar ao login</button>
+  </div>
+
 </div>
 
 <script>
-// Estado
 let pendingToken = null;
 let usuarioId = null;
 
-// Lê params da URL (Google OAuth → novo device)
 const params = new URLSearchParams(location.search);
 if (params.get('pending_token')) {
   pendingToken = params.get('pending_token');
@@ -91,11 +113,23 @@ if (params.get('erro')) {
   document.getElementById('msg-login').textContent = erros[params.get('erro')] || 'Erro ao entrar.';
 }
 
+function mostrarLogin() {
+  document.getElementById('screen-login').style.display = 'block';
+  document.getElementById('screen-otp').style.display = 'none';
+  document.getElementById('screen-reset').style.display = 'none';
+}
 function mostrarOtp() {
   document.getElementById('screen-login').style.display = 'none';
   document.getElementById('screen-otp').style.display = 'block';
-  // Polling para confirmar pelo link do email
+  document.getElementById('screen-reset').style.display = 'none';
   iniciarPolling();
+}
+function mostrarReset() {
+  document.getElementById('screen-login').style.display = 'none';
+  document.getElementById('screen-otp').style.display = 'none';
+  document.getElementById('screen-reset').style.display = 'block';
+  const email = document.getElementById('email').value;
+  if (email) document.getElementById('reset-email').value = email;
 }
 
 function iniciarPolling() {
@@ -137,7 +171,11 @@ btnLogin.onclick = async () => {
     const r = await fetch('/api/auth/login', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ email: emailEl.value.trim(), senha: passwordEl.value }),
+      body: JSON.stringify({
+        email: emailEl.value.trim(),
+        senha: passwordEl.value,
+        remember: document.getElementById('chk-remember').checked,
+      }),
     });
     const d = await r.json();
     if (r.ok) { location.href = '/app.html'; return; }
@@ -174,6 +212,30 @@ btnOtp.onclick = async () => {
   btnOtp.disabled = false;
 };
 otpEl.addEventListener('keydown', e => { if (e.key==='Enter') btnOtp.click(); });
+
+// Reset de senha
+const btnReset = document.getElementById('btn-reset');
+const resetEmailEl = document.getElementById('reset-email');
+const msgReset = document.getElementById('msg-reset');
+
+btnReset.onclick = async () => {
+  if (!resetEmailEl.value) { msgReset.className='msg err'; msgReset.textContent='Informe o email.'; return; }
+  btnReset.disabled = true; msgReset.className='msg'; msgReset.textContent='Enviando...';
+  try {
+    const r = await fetch('/api/auth/reset-password', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email: resetEmailEl.value.trim() }),
+    });
+    msgReset.className = 'msg ok';
+    msgReset.textContent = 'Link enviado! Verifique seu email (e a caixa de spam).';
+  } catch {
+    msgReset.className = 'msg err';
+    msgReset.textContent = 'Falha de conexão.';
+  }
+  btnReset.disabled = false;
+};
+resetEmailEl.addEventListener('keydown', e => { if (e.key==='Enter') btnReset.click(); });
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 </script>

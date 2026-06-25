@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
 
   const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body;
-  const { email, senha } = body || {};
+  const { email, senha, remember } = body || {};
   if (!email || !senha) return res.status(400).json({ error: 'Email e senha obrigatórios.' });
 
   const emailNorm = email.trim().toLowerCase();
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     let ok = false;
     try { ok = crypto.timingSafeEqual(Buffer.from(submitted), Buffer.from(adminHash)); } catch {}
     if (!ok) return res.status(401).json({ error: 'Email ou senha incorretos.' });
-    setSessionCookie(res, { email: emailNorm, device_id: 'admin' });
+    setSessionCookie(res, { email: emailNorm, device_id: 'admin' }, true);
     return res.status(200).json({ ok: true });
   }
 
@@ -58,6 +58,6 @@ export default async function handler(req, res) {
   if (!temAcesso) return res.status(403).json({ error: 'Sem acesso ativo. Verifique sua assinatura.' });
 
   // 3. Criar sessão
-  setSessionCookie(res, { email: emailNorm, device_id: auth.user.id });
+  setSessionCookie(res, { email: emailNorm, device_id: auth.user.id }, !!remember);
   return res.status(200).json({ ok: true });
 }
