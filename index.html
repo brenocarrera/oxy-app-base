@@ -38,7 +38,7 @@
   #screen-otp,#screen-reset{display:none}
 
   /* Modal popup boas-vindas */
-  #modal-bv{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+  #modal-bv{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
   .mbv-card{background:#1e1700;border:1px solid rgba(201,162,39,.45);border-radius:14px;width:100%;max-width:380px;margin:auto;overflow:hidden}
   .mbv-head{background:rgba(201,162,39,.12);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(201,162,39,.2)}
   .mbv-badge{font-size:12.5px;font-weight:700;color:var(--gold);letter-spacing:.4px}
@@ -217,13 +217,16 @@ if (emailFromUrl) {
   document.getElementById('reset-email').value = decoded;
 }
 
-// Modal boas-vindas: aparece sempre até dismiss permanente
-// Em incógnito o localStorage zera ao fechar → aparece sempre
-// Para testar: abra https://oxy-message.vercel.app?preview-popup
+// Popup visível por padrão (CSS display:flex).
+// Esconde apenas se usuário dispensou permanentemente E não é preview.
+// Em incógnito localStorage zera ao fechar → popup sempre aparece.
+// Para testar: ?preview-popup ignora o dismiss salvo.
 (function() {
-  const forceShow = params.has('preview-popup');
-  if (!forceShow && localStorage.getItem('oxyBannerDismissed')) return;
-  document.getElementById('modal-bv').style.display = 'flex';
+  try {
+    if (!location.search.includes('preview-popup') && localStorage.getItem('oxyBannerDismissed')) {
+      document.getElementById('modal-bv').style.display = 'none';
+    }
+  } catch(e) {}
 })();
 
 function dispensarBanner(permanente) {
