@@ -12,7 +12,7 @@ async function supabaseAuthLogin(email, senha) {
   });
   const data = await r.json();
   if (!r.ok) return { ok: false, error: data.error_description || data.msg || 'Credenciais inválidas.' };
-  return { ok: true, access_token: data.access_token, user: data.user };
+  return { ok: true, user: data.user };
 }
 
 async function verificarAcessoAtivo(email) {
@@ -36,9 +36,23 @@ export default async function handler(req, res) {
   if (!email || !senha) return res.status(400).json({ error: 'Email e senha obrigatórios.' });
 
   const emailNorm = email.trim().toLowerCase();
-
-  // Admin: SHA-256 sem tocar no banco
   const adminEmail = (process.env.ADMIN_EMAIL || '').toLowerCase();
+
+  // 1. Tenta Supabase Auth primeiro (funciona para todos os usuários comuns)
+  const auth = await supabaseAuthLogin(emailNorm, senha);
+
+  if (auth.ok) {
+    // Usuário autenticado no Supabase — verifica se tem acesso ativo
+    // Admin não precisa checar tabela usuarios
+    if (emailNorm !== adminEmail) {
+      const temAcesso = await verificarAcessoAtivo(emailNorm);
+      if (!temAcesso) return res.status(403).json({ error: 'Sem acesso ativo. Verifique sua assinatura.' });
+    }
+    setSessionCookie(res, { email: emailNorm, device_id: auth.user.id }, !!remember);
+    return res.status(200).json({ ok: true });
+  }
+
+  // 2. Supabase Auth falhou — tenta admin com SHA-256 (admin não tem conta Supabase)
   if (emailNorm === adminEmail) {
     const adminHash = process.env.ADMIN_PASSWORD_HASH || '';
     const submitted = crypto.createHash('sha256').update(senha).digest('hex');
@@ -49,15 +63,5 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true });
   }
 
-  // 1. Autenticar no Supabase Auth
-  const auth = await supabaseAuthLogin(emailNorm, senha);
-  if (!auth.ok) return res.status(401).json({ error: auth.error });
-
-  // 2. Verificar acesso ativo na tabela usuarios
-  const temAcesso = await verificarAcessoAtivo(emailNorm);
-  if (!temAcesso) return res.status(403).json({ error: 'Sem acesso ativo. Verifique sua assinatura.' });
-
-  // 3. Criar sessão
-  setSessionCookie(res, { email: emailNorm, device_id: auth.user.id }, !!remember);
-  return res.status(200).json({ ok: true });
+  return res.status(401).json({ error: auth.error });
 }
