@@ -1,5 +1,7 @@
 import { getSessionFromRequest } from '../lib/authUtils.js';
-import { sql } from '../lib/db.js';
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -11,21 +13,24 @@ export default async function handler(req, res) {
     const session = getSessionFromRequest(req);
     if (!session) return res.status(401).json({ error: 'Sem sessão.' });
 
-    // Admin não tem device no banco
+    // Admin bypass
     if (session.device_id === 'admin') {
       return res.status(200).json({ ok: true, email: session.email });
     }
 
-    const devices = await sql`SELECT * FROM devices WHERE id = ${session.device_id}`;
-    if (devices.length === 0) return res.status(401).json({ error: 'Dispositivo não encontrado.' });
+    // Usuário Supabase: verifica acesso ativo na tabela usuarios
+    const r = await fetch(
+      `${SUPABASE_URL}/rest/v1/usuarios?email=eq.${encodeURIComponent(session.email)}&select=ativo,plano_expira_em`,
+      { headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` } }
+    );
+    const rows = await r.json();
 
-    const device = devices[0];
-    if (device.suspenso_ate && new Date(device.suspenso_ate) > new Date()) {
-      return res.status(403).json({
-        error: 'Dispositivo suspenso por segurança. Acesse de outro dispositivo ou aguarde.',
-        code: 'DEVICE_SUSPENDED',
-        suspenso_ate: device.suspenso_ate,
-      });
+    if (!rows || rows.length === 0) return res.status(401).json({ error: 'Acesso não encontrado.' });
+
+    const u = rows[0];
+    if (!u.ativo) return res.status(403).json({ error: 'Acesso inativo.' });
+    if (u.plano_expira_em && new Date(u.plano_expira_em) < new Date()) {
+      return res.status(403).json({ error: 'Plano expirado.' });
     }
 
     return res.status(200).json({ ok: true, email: session.email });
