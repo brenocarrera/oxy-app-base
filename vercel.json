@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "BUILD_TIME=$(date +%s) && sed -i s/__BUILD_TIME__/$BUILD_TIME/g sw.js",
   "functions": {
     "api/**/*.js": { "maxDuration": 10 }
   }

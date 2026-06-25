@@ -1,5 +1,5 @@
 // Service Worker — cache só do shell. NÃO cacheia /api (sempre rede).
-const CACHE='cc-shell-v5';
+const CACHE='cc-shell-__BUILD_TIME__';
 const SHELL=['/','/index.html','/app.html','/manifest.json'];
 
 self.addEventListener('install',e=>{
