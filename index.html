@@ -58,8 +58,7 @@
   .mbv-sep{border:none;border-top:1px solid #2a2000;margin:0 0 13px}
   .mbv-closing{font-size:14px;color:#888;line-height:1.8;margin-bottom:12px}
   .mbv-closing strong{color:#aaa}
-  .mbv-footer{display:flex;align-items:center;gap:8px;font-size:14px;color:#b0a080;cursor:pointer;border-top:1px solid #2a2000;padding:11px 18px 16px}
-  .mbv-footer input{accent-color:var(--gold);width:15px;height:15px;margin:0;cursor:pointer;flex-shrink:0}
+  .mbv-footer{display:block;width:100%;text-align:center;background:none;border:1px solid #3a3000;border-radius:9px;font-size:13.5px;color:#b0a080;cursor:pointer;padding:11px 14px;margin:0}
 </style>
 </head>
 <body>
@@ -110,10 +109,9 @@
         <strong>Clube Exclusivo de Membros</strong> lá no TELEGRAM.
       </p>
     </div>
-    <label class="mbv-footer">
-      <input type="checkbox" id="chk-nao-mostrar" onchange="if(this.checked) dispensarBanner(true)">
+    <button class="mbv-footer" onclick="dispensarBanner(true)">
       Obrigado, não precisa mostrar essa msg novamente. 😉
-    </label>
+    </button>
   </div>
 </div>
 
