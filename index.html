@@ -26,14 +26,97 @@
   .msg{font-size:13px;margin-top:8px;text-align:center;min-height:18px}
   .ok{color:#3ec97a}.err{color:#e0564b}
   .otp-input{font-size:28px;letter-spacing:12px;text-align:center;font-weight:700}
-  .row-opts{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+  .row-opts{display:flex;justify-content:flex-start;align-items:center;margin-bottom:12px}
   .chk-label{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--mut);cursor:pointer}
   .chk-label input{width:16px;height:16px;margin:0;accent-color:var(--gold)}
-  .link{font-size:13px;color:var(--gold);background:none;border:none;cursor:pointer;padding:0;text-decoration:underline}
+  .link-senha{width:100%;text-align:center;background:none;border:none;cursor:pointer;color:var(--gold);font-size:11.5px;line-height:1.6;padding:10px 0 4px;display:block;opacity:.75}
+  .link-senha:hover{opacity:1}
+  .link-membro{display:block;width:100%;text-align:center;background:none;border:none;cursor:pointer;color:#999;font-size:12px;line-height:1.6;padding:6px 0 2px;text-decoration:none}
+  .link-membro:hover{color:var(--gold)}
+  .link-suporte{display:block;text-align:center;color:#555;font-size:11.5px;line-height:1.7;padding:10px 0 0;text-decoration:none;border-top:1px solid #1e1e1e;margin-top:10px}
+  .link-suporte:hover{color:#888}
   #screen-otp,#screen-reset{display:none}
+
+  /* Modal popup boas-vindas */
+  #modal-bv{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto}
+  .mbv-card{background:#1e1700;border:1px solid rgba(201,162,39,.45);border-radius:14px;width:100%;max-width:380px;margin:auto;overflow:hidden}
+  .mbv-head{background:rgba(201,162,39,.12);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(201,162,39,.2)}
+  .mbv-badge{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:.4px}
+  .mbv-close{background:none;border:none;color:#666;cursor:pointer;font-size:22px;line-height:1;padding:0}
+  .mbv-close:hover{color:#aaa}
+  .mbv-body{padding:16px 18px 0}
+  .mbv-title{color:var(--gold);font-weight:700;font-size:15px;margin-bottom:12px}
+  .mbv-list{list-style:none;margin:0 0 12px;padding:0}
+  .mbv-list li{color:#ccc;font-size:13.5px;line-height:1.65;padding:3px 0;display:flex;gap:8px}
+  .mbv-list li .num{color:var(--gold);font-weight:700;flex-shrink:0}
+  .mbv-list li strong{color:#e8e8e8}
+  .mbv-p{color:#bbb;font-size:13px;line-height:1.7;margin-bottom:12px}
+  .mbv-p strong{color:#e8e8e8}
+  .mbv-cta{display:block;width:100%;background:var(--gold);color:#000;border:none;border-radius:9px;padding:13px 14px;font-size:13.5px;font-weight:700;cursor:pointer;text-align:center;margin:4px 0 10px;line-height:1.5}
+  .mbv-ou{text-align:center;font-size:13px;color:#999;font-weight:500;margin:0 0 8px}
+  .mbv-google{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#333;border:1px solid #ddd;border-radius:9px;padding:11px 14px;font-size:13.5px;font-weight:600;text-decoration:none;margin-bottom:14px}
+  .mbv-sep{border:none;border-top:1px solid #2a2000;margin:0 0 13px}
+  .mbv-closing{font-size:12.5px;color:#888;line-height:1.8;margin-bottom:12px}
+  .mbv-closing strong{color:#aaa}
+  .mbv-footer{display:flex;align-items:center;gap:8px;font-size:13px;color:#888;cursor:pointer;border-top:1px solid #2a2000;padding:11px 18px 16px}
+  .mbv-footer input{accent-color:var(--gold);width:15px;height:15px;margin:0;cursor:pointer;flex-shrink:0}
 </style>
 </head>
 <body>
+
+<!-- Modal popup boas-vindas (aparece até 3x) -->
+<div id="modal-bv">
+  <div class="mbv-card">
+    <div class="mbv-head">
+      <span class="mbv-badge">ℹ️ Leia antes de entrar</span>
+      <button class="mbv-close" onclick="dispensarBanner(false)">×</button>
+    </div>
+    <div class="mbv-body">
+      <p class="mbv-title">Fassala!, Blz..</p>
+
+      <p class="mbv-p">O <strong>App OxyMessage</strong> e a <strong>Greenn</strong> são dois ambientes diferentes:</p>
+
+      <ul class="mbv-list">
+        <li><span class="num">1 —</span><span>Na <strong>Greenn</strong> ficam seus cursos e bônus</span></li>
+        <li><span class="num">2 —</span><span>Aqui no <strong>App OxyMessage</strong> você usa o app de mensagens</span></li>
+      </ul>
+
+      <p class="mbv-p">
+        Como são duas coisas separadas, cada uma tem seu próprio login.<br><br>
+        Mas pode usar a <strong>mesma senha</strong> nos dois se quiser — menos coisa pra lembrar 😉
+      </p>
+
+      <p class="mbv-p">
+        Assim no seu <strong>primeiro acesso aqui no App Oxy-Message</strong> você tem que escolher sua senha agora para poder logar e entrar no App.
+      </p>
+
+      <button class="mbv-cta" onclick="dispensarBanner(false); mostrarReset()">
+        CLIQUE AQUI<br>Escolher Sua Senha
+      </button>
+
+      <p class="mbv-ou">Ou entra direto com:</p>
+      <a href="/api/auth/google" class="mbv-google">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+        Entrar com Google
+      </a>
+
+      <hr class="mbv-sep">
+
+      <p class="mbv-closing">
+        Cara, tô empolgado que você está aqui — daki pra frente <strong>tudo vai dar certo</strong>.<br><br>
+        Daki a pouco estamos juntos 🤝<br>
+        <strong>Forte Abraço, Breno.</strong><br><br>
+        Quero te ver na <strong>Mentoria</strong> e no<br>
+        <strong>Clube Exclusivo de Membros</strong> lá no TELEGRAM.
+      </p>
+    </div>
+    <label class="mbv-footer">
+      <input type="checkbox" id="chk-nao-mostrar" onchange="if(this.checked) dispensarBanner(true)">
+      Obrigado, não precisa mostrar essa msg novamente. 😉
+    </label>
+  </div>
+</div>
+
 <div class="card">
 
   <!-- Tela de login -->
@@ -60,11 +143,24 @@
       <label class="chk-label">
         <input type="checkbox" id="chk-remember"> Lembrar-me
       </label>
-      <button class="link" onclick="mostrarReset()">Esqueci minha senha</button>
     </div>
 
     <button class="btn" id="btn-login">Entrar</button>
+
+    <a href="URL_OXY_QUIZZ" target="_blank" rel="noopener" class="link-membro">
+      Como Se Tornar Membro ?<br><strong>Clique AQUI.</strong>
+    </a>
+
+    <button class="link-senha" onclick="mostrarReset()">
+      → Definir ou redefinir OU esqueceu a senha ?<br>
+      Clica AQUI que te ajudo. ;-)
+    </button>
+
     <p id="msg-login" class="msg"></p>
+
+    <a href="https://wa.me/5548988483619" target="_blank" rel="noopener" class="link-suporte">
+      Qualquer Dificuldade, me chama, blz? 💬<br><strong>CLIQUE AQUI</strong>
+    </a>
   </div>
 
   <!-- Tela de OTP (novo dispositivo) -->
@@ -82,8 +178,8 @@
 
   <!-- Tela de redefinição de senha -->
   <div id="screen-reset">
-    <h1 style="font-size:20px;margin-bottom:8px">Redefinir senha</h1>
-    <p class="sub">Informe seu email e enviaremos um link para criar uma nova senha. Serve também para quem entrou pelo Google e quer ativar o login com senha.</p>
+    <h1 style="font-size:20px;margin-bottom:8px">Definir / Redefinir senha</h1>
+    <p class="sub">Informe seu email e enviaremos um link para criar ou trocar sua senha. Funciona também para quem entrou pelo Google e quer ativar o login com senha.</p>
     <label for="reset-email">Email</label>
     <input id="reset-email" type="email" placeholder="voce@email.com" autocomplete="email">
     <button class="btn" id="btn-reset">Enviar link</button>
@@ -112,6 +208,34 @@ if (params.get('erro')) {
   document.getElementById('msg-login').className = 'msg err';
   document.getElementById('msg-login').textContent = erros[params.get('erro')] || 'Erro ao entrar.';
 }
+
+// Pré-preenche email se vier na URL (ex: link da Greenn com ?email=)
+const emailFromUrl = params.get('email');
+if (emailFromUrl) {
+  const decoded = decodeURIComponent(emailFromUrl);
+  document.getElementById('email').value = decoded;
+  document.getElementById('reset-email').value = decoded;
+}
+
+// Modal boas-vindas (aparece max 3x)
+(function() {
+  if (localStorage.getItem('oxyBannerDismissed')) return;
+  const count = parseInt(localStorage.getItem('oxyBannerCount') || '0');
+  if (count >= 3) return;
+  const modal = document.getElementById('modal-bv');
+  modal.style.display = 'flex';
+  localStorage.setItem('oxyBannerCount', String(count + 1));
+})();
+
+function dispensarBanner(permanente) {
+  document.getElementById('modal-bv').style.display = 'none';
+  if (permanente) localStorage.setItem('oxyBannerDismissed', '1');
+}
+
+// Fechar modal clicando no overlay (fora do card)
+document.getElementById('modal-bv').addEventListener('click', function(e) {
+  if (e.target === this) dispensarBanner(false);
+});
 
 function mostrarLogin() {
   document.getElementById('screen-login').style.display = 'block';
@@ -222,7 +346,7 @@ btnReset.onclick = async () => {
   if (!resetEmailEl.value) { msgReset.className='msg err'; msgReset.textContent='Informe o email.'; return; }
   btnReset.disabled = true; msgReset.className='msg'; msgReset.textContent='Enviando...';
   try {
-    const r = await fetch('/api/auth/reset-password', {
+    await fetch('/api/auth/reset-password', {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
       body: JSON.stringify({ email: resetEmailEl.value.trim() }),
